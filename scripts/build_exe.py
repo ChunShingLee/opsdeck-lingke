@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Agent-Customer 打包脚本
+OpsDeck 打包脚本
 使用 PyInstaller 将项目打包成独立的可执行文件
 支持 Windows 平台
 """
@@ -116,25 +116,24 @@ def build_executable(mode="release"):
 def create_distribution_files(dist_path):
     """创建分发包需要的额外文件"""
     # 创建 README.txt
-    readme_content = """Agent-Customer 电商AI客服助手
+    readme_content = """瓴客 OpsDeck · 智能客服与店铺运营系统
 
 运行说明：
-1. 双击 AgentCustomer.exe 启动程序
+1. 双击 OpsDeck 可执行文件启动程序
 2. 首次运行会自动创建 temp 目录用于存储数据库
 3. 配置文件 config.json 可根据需要修改
 
 注意事项：
 - 程序需要网络连接才能正常工作
-- 建议关闭杀毒软件的实时防护或添加白名单
 - 如遇到问题，请查看 dist 目录下的日志文件
 - Playwright 浏览器采用外置模式，需要单独安装
 
 配置说明：
-- config.json 包含 API 密钥等配置信息
+- config.json 包含模型与系统配置信息
 - 请根据实际情况修改相关配置
 
 技术支持：
-- 项目地址: https://github.com/your-repo/Agent-Customer
+- 项目地址: https://github.com/ChunShingLee/opsdeck-lingke
 - 问题反馈: 请通过 GitHub Issues 提交
 """
 
@@ -143,8 +142,8 @@ def create_distribution_files(dist_path):
     # 创建运行脚本
     if platform.system() == "Windows":
         bat_content = """@echo off
-title Agent-Customer 电商AI客服助手
-echo 启动 Agent-Customer...
+title 瓴客 OpsDeck 智能客服与店铺运营系统
+echo 启动 瓴客 OpsDeck...
 echo.
 AgentCustomer.exe
 if errorlevel 1 (
@@ -165,13 +164,13 @@ pause
 def create_installer_script(dist_path):
     """创建 NSIS 安装包脚本"""
     nsis_script = f"""
-; Agent-Customer 安装包脚本
+; OpsDeck 安装包脚本
 ; 需要 NSIS (https://nsis.sourceforge.io/)
 
-!define APP_NAME "Agent-Customer"
-!define APP_VERSION "0.1.0"
-!define APP_PUBLISHER "Agent-Customer Team"
-!define APP_URL "https://github.com/your-repo/Agent-Customer"
+!define APP_NAME "OpsDeck"
+!define APP_VERSION "1.2.0"
+!define APP_PUBLISHER "OpsDeck"
+!define APP_URL "https://github.com/ChunShingLee/opsdeck-lingke"
 !define APP_EXE "AgentCustomer.exe"
 
 ; 包含现代 UI
@@ -309,7 +308,7 @@ def main():
             pass
 
     parser = argparse.ArgumentParser(
-        description="构建 Agent-Customer 发布包",
+        description="构建 OpsDeck 发布包",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例用法:
@@ -354,7 +353,7 @@ def main():
     args = parser.parse_args()
 
     print("=" * 60)
-    print("Agent-Customer 打包工具")
+    print("OpsDeck 打包工具")
     print("=" * 60)
 
     try:

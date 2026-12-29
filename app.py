@@ -68,8 +68,8 @@ def main():
     browsers_path = setup_playwright_browsers_path()
 
     app = QApplication(sys.argv)
-    app.setApplicationName("PDD Mac Customer Agent")
-    app.setOrganizationName("pdd-mac-customer-agent")
+    app.setApplicationName("OpsDeck")
+    app.setOrganizationName("opsdeck-lingke")
 
     logger = _get_logger("App")
     logger.info("应用程序启动...")

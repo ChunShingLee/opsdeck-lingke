@@ -1034,7 +1034,7 @@ Goal 6 长期自动化
 ### 总 Goal
 
 ```text
-把 pdd-mac-customer-agent 升级为本机多店 AI 客服与运营平台：
+把 瓴客 OpsDeck（opsdeck-lingke）建设为本机多店 AI 客服与运营平台：
 稳定自动回复 + 售后/工单半自动处理 + 运营指标诊断优化；
 Hermes/Agent 负责执行、记忆与 skill 进化，而不是模型中转；
 形成“自动 / 半自动 / 人工+AI建议”三层协作，并持续沉淀店铺 SOP。

@@ -1,8 +1,8 @@
 [project]
-name = "pdd-mac-customer-agent"
-version = "1.2.0+mac"
-description = "拼多多 AI 客服 Mac 适配版（基于 Customer-Agent）"
-readme = "README_MAC.md"
+name = "opsdeck-lingke"
+version = "1.2.0"
+description = "瓴客 OpsDeck · 拼多多多店智能客服与店铺运营操作系统"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "playwright>=1.52.0",

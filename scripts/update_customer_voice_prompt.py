@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 
-p = Path('/Users/lee/Projects/pdd-mac-customer-agent/config.json')
+p = Path(__file__).resolve().parents[1] / "config.json"
 config = json.loads(p.read_text(encoding='utf-8'))
 prompt = config.setdefault('prompt', {})
 prompt['role_prompt'] = (

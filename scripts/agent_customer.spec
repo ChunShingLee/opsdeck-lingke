@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller spec for Agent-Customer
+PyInstaller spec for 瓴客 OpsDeck (opsdeck-lingke)
 生成命令: pyinstaller scripts/agent_customer.spec
 """
 
@@ -242,9 +242,9 @@ exe = EXE(
     icon=str(PROJECT_ROOT / "icon" / "icon.ico"),
     # Windows 特定
     version="",
-    description="电商AI客服助手",
-    product_name="Agent-Customer",
-    product_version="0.1.0",
+    description="瓴客 OpsDeck 智能客服与店铺运营系统",
+    product_name="OpsDeck",
+    product_version="1.2.0",
     company_name="",
     legal_copyright="",
     # 权限

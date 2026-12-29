@@ -1,223 +1,153 @@
-# 拼多多客服运营平台 · macOS 使用说明
+# 瓴客 OpsDeck · macOS 本地部署与运维指南
 
-本项目基于 [JC0v0/Customer-Agent](https://github.com/JC0v0/Customer-Agent) 改造，当前 macOS 主交付形态为：
+本文档面向 **macOS 本地常驻部署场景**，说明如何完成环境初始化、LaunchAgent 服务注册、Obsidian 知识库接入、多店拼多多账号管理与日常运维排查。
 
-- 后台：Python/FastAPI 本机常驻服务
-- 管理端：响应式 Web SPA
-- 运行引擎：拼多多登录、WebSocket、消息发送与 AI Agent
-- 知识库：Obsidian Markdown 正文主存 + SQLite 永久兼容/索引/离线安全层
-- 敏感凭据：macOS Keychain
+## 运行架构概览
 
-**Web 管理后台是唯一功能端。** PyQt 客户端与现有 SQLite 数据长期保留，降级为「只读监控 + 账号启停」应急兜底入口，不再要求与 Web 功能对齐，也不会被删除或清空。
+瓴客 OpsDeck 在 macOS 上采用 **本地优先（Local-First）** 架构运行：
 
-SwiftUI Mac 原生端已于 2026-07-26 下线归档，源码见 tag `archive/swiftui-mac-client`；调整原因见 [docs/plans/2026-07-26-refactor-goal.md](docs/plans/2026-07-26-refactor-goal.md)。
+- **统一控制面**：本机 FastAPI 服务（默认仅监听 `127.0.0.1:18765`），承载认证鉴权、5 级 RBAC、店铺隔离、运营指标、知识库同步、售后协同、审计日志与 120+ REST API。
+- **Web 作战台（主功能端）**：响应式 SPA，提供作战室、智能会话、订单中心、售后工作台、技能学习中心、知识库、转人工规则、数据洞察、店铺与账号、告警中心、系统设置、团队与权限、操作审计 13 大核心模块。
+- **多店运行引擎**：常驻服务内的 `RuntimeManager`，负责多店铺 WebSocket 长连接、消息队列消费、多模态视觉分流、AI Agent 回复与安全守卫。
+- **知识存储**：Obsidian Markdown 作为权威正文主存与 Agent 运行时唯一知识源；SQLite 保留为结构化索引、业务数据与离线待同步队列。
+- **凭据保险箱**：拼多多密码与 Cookie 加密写入当前 macOS 用户登录 Keychain（经 `pyobjc-framework-Security` 原生调用，不经命令行传参）；SQLite 仅保存不透明引用。
+- **应急桌面入口**：保留轻量 PyQt 桌面端与 CLI，用于只读监控与账号启停兜底，复用同一套 FastAPI 鉴权与 RBAC 边界。
 
-## 一、安装依赖
+---
+
+## 一、安装运行环境与依赖
+
+前置条件：macOS 13+、Python 3.11+（`setup_mac.sh` 会自动检测或安装 `uv` 与 Playwright Chromium）。
 
 ```bash
-cd /Users/lee/Projects/pdd-mac-customer-agent
+git clone https://github.com/ChunShingLee/opsdeck-lingke.git
+cd opsdeck-lingke
 bash scripts/setup_mac.sh
 ```
 
-脚本会：
+初始化脚本会自动完成：
+1. 检测或安装 `uv` 包管理器；
+2. 创建 Python 3.11 虚拟环境 `.venv` 并同步 `uv.lock` 依赖；
+3. 安装 Playwright Chromium 浏览器；
+4. 校验 macOS 运行路径与基础配置加载。
 
-1. 安装或使用 `uv`。
-2. 创建 Python 3.11 虚拟环境 `.venv`。
-3. 安装项目依赖。
-4. 安装 Playwright Chromium。
-5. 检查 macOS 路径和配置加载。
+---
 
-## 二、安装本机后台服务
+## 二、注册本机常驻服务（LaunchAgent）
 
 ```bash
 bash scripts/install_operations_service.sh
 ```
 
-该脚本安装并启动用户级 LaunchAgent：
+该脚本会注册并拉起用户级 LaunchAgent：
 
-```text
-com.pdd.operations.server
-```
+- 服务标签：`com.pdd.operations.server`
+- 默认监听：`http://127.0.0.1:18765`（可通过环境变量 `PDD_OPS_PORT` 调整）
 
-默认监听：
-
-```text
-http://127.0.0.1:18765
-```
-
-查看状态：
+常用运维命令：
 
 ```bash
-bash scripts/operations.sh status
+bash scripts/operations.sh status    # 健康检查（GET /api/health）
+bash scripts/operations.sh start     # 启动服务
+bash scripts/operations.sh stop      # 停止服务
+bash scripts/operations.sh restart   # 重启服务
+bash scripts/operations.sh open-web  # 在默认浏览器打开 Web 作战台
 ```
 
-手动控制服务：
-
-```bash
-bash scripts/operations.sh start
-bash scripts/operations.sh stop
-bash scripts/operations.sh restart
-```
-
-服务日志：
+服务日志位置：
 
 ```text
 temp/logs/api-server.log
 temp/logs/api-server-error.log
 ```
 
-## 三、使用 Web 管理后台
+---
 
-```bash
-bash scripts/operations.sh open-web
-```
+## 三、首次登录与团队初始化
 
-或直接访问：
+执行 `bash scripts/operations.sh open-web` 打开 `http://127.0.0.1:18765`：
 
-```text
-http://127.0.0.1:18765
-```
+1. 首次访问自动进入引导流程，创建 `owner` 最高权限管理员账号；
+2. 登录后在「**团队与权限**」按需创建成员并分配角色与授权店铺：
+   - `owner`：全盘最高权限，支持初始化与关键配置治理；
+   - `admin`：成员管理、账号管理、知识与技能治理、审计查看、系统设置；
+   - `manager`：授权店铺运营监控、运行控制、售后协同、知识维护与日报生成；
+   - `agent`：授权店铺会话接待、人工回复、告警处理、订单与售后查看；
+   - `viewer`：授权店铺只读看板、会话与报告查看。
 
-首次打开时创建 owner。后续可在“团队与权限”中创建 admin、manager、agent、viewer，并为非管理员角色分配可访问店铺。
+---
 
-## 四、Web 端已实现页面
+## 四、配置模型、视觉路由与通知
 
-Web 端与后端共用同一套 FastAPI API 与 RBAC：
+在 Web 端「**系统设置**」或本地 `config.json` 中配置：
 
-1. 概览
-2. 会话
-3. 店铺与账号
-4. 告警
-5. 运营报告
-6. 知识库
-7. 团队与权限
-8. 操作审计
-9. 系统设置
+- **主对话模型**：兼容 OpenAI Chat Completions 协议（如 OpenAI、DeepSeek、火山引擎/豆包、Qwen 或自建 API 网关）；
+- **视觉模型（可选）**：用于买家发送图片或视频封面时的多模态分流，区分「纯表情/贴图」与「破损/商品/快递单/截图」业务意图；
+- **飞书告警与日报通知（可选）**：配置飞书自定义机器人 Webhook 与签名密钥后，可在页面执行测试推送，自动接收每日运营摘要与关键告警。
 
-“店铺与账号”页面支持：
+---
 
-- 可视浏览器登录拼多多账号
-- 验证账号
-- 删除账号
-- 单账号启动/停止
-- 全部启动/停止
-- 显示验证状态、Keychain 凭据状态、启动条件和 Runtime 状态
+## 五、接入 Obsidian 双引擎知识库
 
-## 五、拼多多凭据如何保存
-
-新账号登录成功后：
-
-- 密码和 Cookie 写入当前 macOS 用户的登录 Keychain。
-- SQLite 只保存一个不可用于直接登录的 `credential_ref` 与版本号。
-- Web 端与 API 均不会返回密码、Cookie 或该引用。
-- Keychain 锁定或记录缺失时，Runtime 会显示未就绪，而不是回退到 SQLite 明文。
-- 删除账号、店铺或渠道后，系统会继续清理关联 Keychain 项。
-
-如看到“凭据不可用”：
-
-1. 确认当前用户已解锁登录钥匙串。
-2. 在“店铺与账号”重新添加账号。
-3. 不要手工把密码写回数据库或配置文件。
-
-## 六、SQLite 与 Obsidian 共存知识库
-
-配置示例：
+在「**系统设置**」配置本地 Obsidian Vault 绝对路径，或在 `config.json` 中配置：
 
 ```json
 {
   "obsidian": {
     "enabled": true,
-    "vault_path": "/Users/lee/Documents/Obsidian Vault",
+    "vault_path": "/path/to/your/Obsidian Vault",
     "root": "PDD客服"
   }
 }
 ```
 
-常用命令：
+- 推荐目录结构与共存同步机制见 [docs/OBSIDIAN.md](docs/OBSIDIAN.md)。
+- 知识分为 **平台规则**、**产品知识**、**客服知识** 三大板块，支持文档上传（PDF / Word / Excel）、URL 采集入库以及从拼多多后台一键同步商品资料。
+- **Fail-Closed 安全约束**：当 Vault 不可访问时，Agent 运行时拒绝回退读取过期 SQLite 正文，防止输出过时口径；管理端写入会安全落入 SQLite 离线待同步队列，待 Vault 恢复后人工触发同步。
 
-```bash
-source .venv/bin/activate
-python mac_cli.py obsidian-init --vault "/path/to/your/vault"
-python mac_cli.py obsidian-scan --verbose
-python mac_cli.py obsidian-search "退款" --shop-id 店铺ID
-python mac_cli.py migrate-sqlite-to-obsidian
-```
+---
 
-说明：
+## 六、添加拼多多店铺账号与启动 Runtime
 
-- 知识库固定为平台规则、产品知识和客服知识三个板块。旧“平台规格”目录名只用于兼容读取，不再作为产品文案。
-- Obsidian 是三类知识正文权威主存；Vault 健康时先写 Markdown，再刷新 SQLite 兼容投影。
-- SQLite 永久保留，负责 PyQt 兼容、结构化索引/映射、业务数据和离线待同步队列，任何同步都不会清表或删除旧数据；Vault 不可用时，知识型自动回复会明确暂停，而不是读取 SQLite 旧正文。
-- Vault 不可用时，新增/更新会写入 SQLite 并标记离线待同步；删除会被阻止，防止 Obsidian 正文与 SQLite 状态分叉。
-- `obsidian-init`：初始化平台规则、产品知识、客服知识目录结构。
-- `obsidian-scan`：扫描、校验和统计 Markdown，不会删除或覆盖 SQLite。
-- `migrate-sqlite-to-obsidian`：将历史 SQLite 三板块非破坏性迁移到 Obsidian；已有 Markdown 人工修改会跳过，不覆盖。
-- `obsidian-search`：直接搜索当前 Vault。
-- 已移除旧的 `obsidian-import` / `obsidian-export` 双向覆盖语义。
+在 Web 端「**店铺与账号**」页面操作：
 
-详见 [`docs/OBSIDIAN.md`](docs/OBSIDIAN.md)。
+1. 点击「**添加拼多多账号**」，输入账号后系统将拉起可见的 Chromium 浏览器窗口；
+2. 如遇滑块、图形验证码或短信验证，由操作者在浏览器窗口中人工完成；
+3. 登录成功后，店铺与账号基础信息写入本地，敏感密码与 Cookie 加密写入 **macOS Keychain**；
+4. **安全默认行为**：添加账号不会自动启动自动回复 Runtime，需在页面确认就绪状态后显式点击启动。
 
-## 七、Agent、Prompt、Skill 与 Hermes
+---
 
-Web 设置页提供完整 Agent 治理入口：
+## 七、AI 治理与安全运行边界
 
-- 运行后端可选择 `builtin` 或 OpenAI-compatible Hermes Agent；默认保持 `builtin`，切换必须由管理员显式保存。
-- Hermes 可配置 endpoint、model 和可选 API Key，并可在设置页执行健康检查；API 响应只返回“是否已配置”，不会回传 Key。
-- Hermes 也可在 `builtin` 继续承担生产回复时作为独立观察者，从人工反馈生成 `pending_review` 提案。
-- 完整 Prompt 包含角色、语气、回复风格、语言与术语策略、少样本示例、行为指令、禁答规则和转人工规则。
-- Skill 支持触发短语、所需工具、成功标准、作用域、优先级、风险级别、来源、启用/停用和版本快照；运行时只加载已启用 Skill，依赖声明不会授予工具权限。
-- 自进化采用“观察/反馈 → 生成提案 → 人工审核 → 显式发布 → 版本与回滚”。`proposal_only=true`、`auto_publish=false` 为强制安全锁。
-- 知识类和平台规则类提案不能由 Agent 自动写入生产知识，必须回到知识库人工确认。
+- **提案制自进化**：`proposal_only = true` 与 `auto_publish = false` 为强约束锁。任何对话反馈、诊断洞察或 Hermes 观察结果仅生成 `pending_review` 提案，必须经管理员审核并显式发布后才生效，且支持版本快照回滚。
+- **回复守卫（Reply Guard）**：自动剥离推理模型的 `<think>` 思考链、拦截内部指令措辞泄漏与冗余 Markdown，命中风险时直接拦截并转人工、写入审计日志。
+- **敏感词与转人工红线**：支持入站/出站双向敏感词检测（如诱导加微信、线下交易），投诉、纠纷、退款与超额补偿默认升级人工处理；系统不擅自向平台提交退款或赔付写操作。
 
-## 八、添加拼多多账号
+---
 
-在 Web 端“店铺与账号”页面操作：
+## 八、开发模式与质量校验
 
-1. 点击“添加拼多多账号”。
-2. 输入账号后，系统打开可见 Chromium。
-3. 如果出现滑块、图形验证码或短信验证，由用户在浏览器中完成。
-4. 登录成功后返回店铺与账号信息。
-5. 明确点击“启动”后才启动 Runtime；添加账号本身不会自动启动。
-
-不要在无人值守情况下尝试绕过验证码。真实消息回复也必须在确认回复对象和具体内容后执行。
-
-## 九、开发运行与测试
-
-直接启动 API：
+开发联调（支持热重载）：
 
 ```bash
 source .venv/bin/activate
 python -m uvicorn server.app:app --host 127.0.0.1 --port 18765 --reload
 ```
 
-运行 Python 回归：
-
-```bash
-source .venv/bin/activate
-uv run pytest tests/ -q
-uv run python -m compileall -q server core database utils tests
-for f in web/js/*.js; do node --check "$f"; done
-```
-
-## 十、兼容 CLI / PyQt（应急兜底）
-
-兼容命令仍保留：
+命令行兼容工具（复用统一核心与凭据体系）：
 
 ```bash
 source .venv/bin/activate
 python mac_cli.py list
-python mac_cli.py start --shop-id 店铺ID
+python mac_cli.py start --shop-id <店铺ID>
 python mac_cli.py start-all
-python mac_cli.py gui
 ```
 
-这些入口复用同一套拼多多核心代码。新管理能力只在 Web 端维护。未确认前不要停止或删除仍在使用的旧 PyQt 进程。
+运行全量测试与静态语法检查：
 
-## 十一、待完成项
-
-- 真实账号重新验证、店铺/账号信息读取与 Cookie 刷新已通过；验证码/短信仅在实际风控触发时由操作者配合。
-- 验证真实 WebSocket 长连接、断线重连和买家消息接收。
-- 经操作者批准后验证第一条精确人工回复，再单独批准 AI 回复。
-- 完成 manager/agent/viewer 的浏览器端 E2E 权限矩阵。
-- **AI 自动回复稳定性攻坚（阶段 1，最高优先）**：真实流量回复失败率 34.5%、平均首响 3.8 分钟，均越过平台 3 分钟考核线。目标：失败率 <5%、3 分钟达标率 ≥90%。
-- 店铺质量快照（经典 DSR + 扩展官方评分）采集/落库/展示已落地，待真实店铺字段命中验收；本地3分钟与官方3分钟分开展示。更完整的历史任务仍可继续迭代。
+```bash
+uv run pytest tests/ -q
+uv run python -m compileall -q server core database utils tests
+for f in web/js/*.js; do node --check "$f"; done
+```

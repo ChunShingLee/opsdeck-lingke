@@ -95,7 +95,7 @@ updated: 2026-07-14T10:30:00
 ```json
 "obsidian": {
   "enabled": true,
-  "vault_path": "/Users/lee/Documents/Obsidian Vault",
+  "vault_path": "/path/to/your/Obsidian Vault",
   "root": "PDD客服"
 }
 ```

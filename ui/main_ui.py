@@ -309,7 +309,7 @@ class MainWindow(FluentWindow):
         add(self.keyword_manager_view, FIF.EDIT, "转人工规则", "settings.manage")
         add(self.reports_view, FIF.PRINT, "运营报告", "report.read")
         self.navigationInterface.addItem(
-            routeKey="contact_us", icon=FIF.QRCODE, text="联系我们", onClick=self.showQRCode,
+            routeKey="about_opsdeck", icon=FIF.INFO, text="关于 OpsDeck", onClick=self.showAboutTip,
             selectable=False, position=NavigationItemPosition.BOTTOM,
         )
         add(self.log_view, FIF.HISTORY, "操作审计", "audit.read", NavigationItemPosition.BOTTOM)
@@ -358,15 +358,13 @@ class MainWindow(FluentWindow):
         finally:
             QApplication.quit()
 
-    def showQRCode(self):
+    def showAboutTip(self):
         try:
-            qr = get_app_dir() / "icon" / "Customer-Agent-qr.png"
             tip = TeachingTip.create(
                 target=self.navigationInterface,
-                image=str(qr) if qr.exists() else "icon/Customer-Agent-qr.png",
-                icon=FIF.PEOPLE,
-                title="联系我们",
-                content="扫码关注获取更多信息和支持",
+                icon=FIF.INFO,
+                title="瓴客 OpsDeck",
+                content="拼多多多店智能客服与店铺运营操作系统 · 本机 FastAPI + Web 管理台",
                 isClosable=True,
                 duration=-1,
                 tailPosition=TeachingTipTailPosition.LEFT,
@@ -374,7 +372,7 @@ class MainWindow(FluentWindow):
             )
             tip.show()
         except Exception as e:
-            self.logger.error(f"显示二维码失败: {e}")
+            self.logger.error(f"显示产品信息失败: {e}")
 
     def closeEvent(self, a0):
         # 关闭管理界面不应停止由 FastAPI 服务持有的统一 Runtime。

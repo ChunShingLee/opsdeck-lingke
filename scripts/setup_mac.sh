@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# macOS one-shot setup for pdd-mac-customer-agent
+# macOS one-shot setup for 瓴客 OpsDeck (opsdeck-lingke)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

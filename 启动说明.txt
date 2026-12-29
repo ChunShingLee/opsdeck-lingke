@@ -1,16 +1,24 @@
-拼多多 AI 客服 · Mac 启动方式
+瓴客 OpsDeck · 快速启动说明
 ============================
 
-1) 推荐：双击应用程序
-   ~/Applications/拼多多AI客服.app
-   （已注册到启动台/访达「应用程序」用户目录）
+1) 推荐：启动本机常驻服务并打开 Web 管理后台
+   cd opsdeck-lingke
+   bash scripts/setup_mac.sh
+   bash scripts/install_operations_service.sh
+   bash scripts/operations.sh open-web
 
-2) 项目内副本：
-   /Users/lee/Projects/pdd-mac-customer-agent/拼多多AI客服.app
+   默认地址：http://127.0.0.1:18765
 
-3) 终端：
-   cd /Users/lee/Projects/pdd-mac-customer-agent
-   ./start_gui.sh
+2) 常用服务控制命令
+   bash scripts/operations.sh status
+   bash scripts/operations.sh start
+   bash scripts/operations.sh stop
+   bash scripts/operations.sh restart
 
-日志：
-   temp/logs/launcher.log
+3) 开发模式启动
+   source .venv/bin/activate
+   python -m uvicorn server.app:app --host 127.0.0.1 --port 18765 --reload
+
+日志路径：
+   temp/logs/api-server.log
+   temp/logs/api-server-error.log
