@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpsDeck · 拼多多多店 AI 客服运营平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css?v=opsdeck-16">
+</head>
+<body>
+
+<!-- ========== 认证屏（首次初始化 / 登录） ========== -->
+<div id="auth-screen">
+  <div class="auth-brand">
+    <div class="auth-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg></div>
+    <h1>OpsDeck</h1>
+    <p class="auth-tag">拼多多多店 AI 客服运营平台 · War Room</p>
+    <ul class="auth-points">
+      <li><b>注意力驱动</b><span>P0/P1 告警 · 售后倒计时 · 凭证生命周期，一屏尽览</span></li>
+      <li><b>AI 自进化</b><span>学习提案 → 审核 → 发布回滚，生产写操作永不自动化</span></li>
+      <li><b>本地优先</b><span>FastAPI 本机服务 · macOS KeyChain 凭据 · Obsidian 知识主存</span></li>
+    </ul>
+    <div class="auth-foot mono" id="auth-health">正在连接本机服务 :18765 …</div>
+  </div>
+  <div class="auth-form-side">
+    <form class="auth-card" id="auth-form" autocomplete="off">
+      <h2 id="auth-title">登录</h2>
+      <p class="auth-sub" id="auth-sub">使用管理员账号登录运营台</p>
+      <label class="f-field"><span>用户名</span><input id="auth-user" class="f-input" required minlength="3" maxlength="80" placeholder="3–80 个字符"></label>
+      <label class="f-field" id="auth-name-wrap" hidden><span>显示名称</span><input id="auth-name" class="f-input" maxlength="80" placeholder="例如：值班客服 · 小李"></label>
+      <label class="f-field"><span>密码</span><input id="auth-pass" type="password" class="f-input" required minlength="8" maxlength="128" placeholder="至少 8 位"></label>
+      <div class="auth-err" id="auth-err" hidden></div>
+      <button class="btn btn-primary auth-btn" id="auth-submit" type="submit">登 录</button>
+      <p class="auth-hint" id="auth-hint">凭据仅存本机 · 7 天会话 · 服务端强制 RBAC 校验</p>
+    </form>
+  </div>
+</div>
+
+<!-- ========== 应用外壳 ========== -->
+<div id="app-screen" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg></div>
+      <div><b>OpsDeck</b><small>PDD 多店 AI 客服</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="svc">
+      <div class="svc-row"><span class="pulse-dot green" id="svc-dot"></span> <span id="svc-name">FastAPI 本机服务</span> <span class="mono" style="margin-left:auto" id="svc-port">:18765</span></div>
+      <div class="svc-row"><span class="pulse-dot green" id="svc-rt-dot"></span> <span id="svc-rt-name">托管账号运行中</span> <span class="mono" style="margin-left:auto" id="svc-rt-cnt">—</span></div>
+      <div class="svc-ver"><span id="svc-ver">v— · Mac 原生端</span><span class="kbd">⌘K</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><span>OpsDeck</span><span>/</span><b id="crumb-cur">作战室</b></div>
+      <div class="topbar-right">
+        <select class="scope-sel mono" id="scope-sel" title="店铺数据范围"><option value="all">全部店铺</option></select>
+        <button class="search-pill" data-act="cmdk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>搜索或跳转到…</span><span class="kbd">⌘K</span></button>
+        <div class="status-pill"><span class="pulse-dot green"></span> 服务正常 <span class="mono" id="tb-clock">--:--:--</span></div>
+        <button class="icon-btn" data-act="bell" title="告警中心"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-badge" id="bell-badge" hidden>0</span></button>
+        <button class="icon-btn" data-act="theme" title="切换主题"><span id="theme-ic"></span></button>
+        <div class="avatar" id="me-avatar" title="账号 / 退出登录" data-act="logout">?</div>
+      </div>
+    </header>
+    <main id="view" class="view"></main>
+  </div>
+</div>
+
+<div id="drawer-root"></div>
+<div id="dialog-root"></div>
+<div id="cmdk">
+  <div class="cmdk-mask" data-act="cmdk-close"></div>
+  <div class="cmdk-panel">
+    <div class="cmdk-input-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="cmdk-input" placeholder="输入命令、页面或买家昵称…" spellcheck="false"></div>
+    <div class="cmdk-list" id="cmdk-list"></div>
+    <div class="cmdk-foot"><span>↑↓ 导航</span><span>↵ 执行</span><span>esc 关闭</span><span style="margin-left:auto">OpsDeck Command</span></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="/assets/js/core.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-main.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-work.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-ai.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-ops.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-admin.js?v=opsdeck-16"></script>
+<script src="/assets/js/views-handoff.js?v=opsdeck-16"></script>
+<script src="/assets/js/app.js?v=opsdeck-16"></script>
+</body>
+</html>

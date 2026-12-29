@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>作战室 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .intro-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-top: 16px;
+    }
+    .intro-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 14px;
+    }
+    .block { margin-bottom: 32px; }
+    .side-panel-body { padding: 2px 0; }
+    .quick-link {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 11px 16px; text-align: left;
+      font-size: 13px; font-weight: 450; color: var(--muted);
+      letter-spacing: -0.012em;
+      transition: background .14s ease, color .14s ease;
+    }
+    .quick-link:hover { background: var(--hover); color: var(--fg); }
+    .quick-link strong {
+      font-weight: 600; font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      color: var(--fg); font-size: 13.5px; letter-spacing: -0.03em;
+    }
+    .quick-link strong.hot { color: var(--red); }
+    .quick-link strong.warn { color: var(--amber); }
+    .quick-link strong.ai { color: var(--accent); }
+    .note {
+      margin: 8px 14px 12px; padding: 10px 12px;
+      border-radius: 6px; background: var(--hover);
+      font-size: 12px; color: var(--muted); line-height: 1.45;
+    }
+    .quick-link:hover { background: var(--hover); color: var(--fg); }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>01 · 作战室</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav>
+      <a href="index.html">画廊</a>
+      <a class="on" href="01-war-room.html">作战室</a>
+      <a href="02-chat-center.html">会话</a>
+      <a href="03-aftersales-kanban.html">售后</a>
+      <a href="04-ai-hub.html">AI 中枢</a>
+      <a href="05-knowledge.html">知识库</a>
+    </nav>
+  </div>
+
+  <div class="shell">
+    <aside class="side" data-nav-active="dashboard" aria-label="主导航"><!-- filled by shell.js --></aside>
+
+    <div class="main">
+      <header class="top">
+        <h1>作战室</h1>
+        <span class="crumb"><span>/</span>今日</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button" onclick="document.getElementById('cmd').classList.add('open')">
+            搜索或跳转… <kbd>⌘K</kbd>
+          </button>
+          <button class="icon-btn" type="button" title="刷新">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- 一句话态势 + 主行动 — 不用大色块 Hero -->
+        <header class="page-intro">
+          <h2>3 店在线运行</h2>
+          <p>
+            当前有 <span class="crit">2 条紧急告警</span>、
+            <em>5 个售后</em> 需人工处理；
+            另有 3 条学习提案待审。
+          </p>
+          <div class="intro-actions">
+            <button class="btn primary" type="button" data-href="10-alerts.html">处理告警</button>
+            <button class="btn" type="button" data-href="03-aftersales-kanban.html">处理售后</button>
+            <button class="btn ghost" type="button" data-href="06-reports.html">查看报告</button>
+          </div>
+          <div class="intro-chips">
+            <span class="chip ok"><i class="d"></i>自动回复就绪</span>
+            <span class="chip warn"><i class="d"></i>质量待接入</span>
+            <span class="chip ai"><i class="d"></i>提案 3</span>
+          </div>
+        </header>
+
+        <!-- KPI 连续条，不是 4 张散卡 -->
+        <div class="metric-strip">
+          <div class="metric">
+            <div class="lbl">消息量</div>
+            <div class="val">1,284</div>
+            <div class="sub"><span class="up">↑ 12%</span> · 成功 1,102</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">自动回复率</div>
+            <div class="val">85.8%</div>
+            <div class="sub"><span class="up">↑ 2.1pp</span></div>
+          </div>
+          <div class="metric">
+            <div class="lbl">3 分钟响应</div>
+            <div class="val">91.2%</div>
+            <div class="sub">本地口径 · 官方 —</div>
+          </div>
+          <div class="metric">
+            <div class="lbl">转人工率</div>
+            <div class="val">6.4%</div>
+            <div class="sub"><span class="down">↑ 0.8pp</span></div>
+          </div>
+        </div>
+
+        <div class="cols-2">
+          <!-- 待办：列表即行动，无卡片堆叠 -->
+          <div class="block">
+            <div class="section-label">
+              <h3>需要你处理</h3>
+              <span class="meta">4 项</span>
+              <span class="grow"></span>
+            </div>
+            <div class="surface">
+              <div class="row-list">
+                <button class="action-row" type="button" data-href="10-alerts.html">
+                  <span class="dot p0"></span>
+                  <div>
+                    <div class="title">KeyChain 凭证失败 · 优品家居</div>
+                    <div class="desc">自动回复已暂停，无法拉取模型</div>
+                  </div>
+                  <div class="trail">
+                    <span>P0</span>
+                    <span class="btn sm">处理</span>
+                  </div>
+                </button>
+                <button class="action-row" type="button" data-href="03-aftersales-kanban.html">
+                  <span class="dot p1"></span>
+                  <div>
+                    <div class="title">3 笔仅退款即将超时</div>
+                    <div class="desc">剩余不足 45 分钟 · 鲜选水果铺</div>
+                  </div>
+                  <div class="trail">
+                    <span>42m</span>
+                    <span class="btn sm">打开</span>
+                  </div>
+                </button>
+                <button class="action-row" type="button" data-href="04-ai-hub.html#proposals">
+                  <span class="dot ai"></span>
+                  <div>
+                    <div class="title">学习提案 · 差评安抚话术 v3</div>
+                    <div class="desc">12 条人工纠正沉淀 · proposal-only</div>
+                  </div>
+                  <div class="trail">
+                    <span>Review</span>
+                    <span class="btn sm soft">审核</span>
+                  </div>
+                </button>
+                <button class="action-row" type="button" data-href="02-chat-center.html">
+                  <span class="dot"></span>
+                  <div>
+                    <div class="title">会话失败 7 条 · 超 3 分钟未回</div>
+                    <div class="desc">催发货 / 改地址 · 建议批量处理</div>
+                  </div>
+                  <div class="trail">
+                    <span>会话</span>
+                    <span class="btn sm">进入</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：精简跳转，不再做彩色大按钮墙 -->
+          <div class="block">
+            <div class="section-label">
+              <h3>队列一览</h3>
+            </div>
+            <div class="surface">
+              <div class="side-panel-body row-list">
+                <button class="quick-link" type="button" data-href="10-alerts.html">紧急告警 <strong class="hot">2</strong></button>
+                <button class="quick-link" type="button" data-href="03-aftersales-kanban.html">开放售后 <strong class="warn">5</strong></button>
+                <button class="quick-link" type="button" data-href="04-ai-hub.html#proposals">待审提案 <strong class="ai">3</strong></button>
+                <button class="quick-link" type="button" data-href="07-automation.html">运行阻断 <strong>1</strong></button>
+              </div>
+              <div class="note">
+                高风险退款默认人工。AI 只产出草稿与证据清单，不自动提交平台。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 店铺矩阵：网格线分隔，像表格/仪表，不是独立彩卡 -->
+        <div class="block" style="margin-bottom:0">
+          <div class="section-label">
+            <h3>店铺</h3>
+            <span class="meta">4</span>
+          </div>
+          <div class="store-grid">
+            <div class="store">
+              <div class="store-top">
+                <span class="av">优</span>
+                <div><b>优品家居旗舰</b><small>凭证异常</small></div>
+                <span class="sw" title="已停"></span>
+              </div>
+              <div class="store-nums">
+                <div><span>消息</span><strong>—</strong></div>
+                <div><span>3min</span><strong>—</strong></div>
+              </div>
+            </div>
+            <div class="store">
+              <div class="store-top">
+                <span class="av">鲜</span>
+                <div><b>鲜选水果铺</b><small>运行中</small></div>
+                <span class="sw on"></span>
+              </div>
+              <div class="store-nums">
+                <div><span>消息</span><strong>642</strong></div>
+                <div><span>3min</span><strong>94%</strong></div>
+              </div>
+            </div>
+            <div class="store">
+              <div class="store-top">
+                <span class="av">潮</span>
+                <div><b>潮玩社官方</b><small>延迟偏高</small></div>
+                <span class="sw on"></span>
+              </div>
+              <div class="store-nums">
+                <div><span>消息</span><strong>418</strong></div>
+                <div><span>3min</span><strong>88%</strong></div>
+              </div>
+            </div>
+            <div class="store">
+              <div class="store-top">
+                <span class="av">家</span>
+                <div><b>家居优选馆</b><small>运行中</small></div>
+                <span class="sw on"></span>
+              </div>
+              <div class="store-nums">
+                <div><span>消息</span><strong>224</strong></div>
+                <div><span>3min</span><strong>92%</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts">
+    <div class="toast">
+      <b>售后即将超时</b>
+      <p>鲜选水果铺 · 3 笔仅退款 · 剩余 &lt; 45 分钟</p>
+      <div class="acts">
+        <button class="btn sm primary" type="button">处理</button>
+        <button class="btn sm ghost" type="button">忽略</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmd" class="cmd-scrim" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="cmd">
+      <input placeholder="跳转、搜索店铺或会话…" autofocus>
+      <div class="cmd-list">
+        <div class="cmd-item on">作战室 <span>↵</span></div>
+        <div class="cmd-item">会话中心 <span>C</span></div>
+        <div class="cmd-item">售后工作台 <span>A</span></div>
+        <div class="cmd-item">AI 中枢 · 待审提案 <span>P</span></div>
+        <div class="cmd-item">告警中心 <span>!</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('cmd').classList.toggle('open');
+      }
+      if (e.key === 'Escape') document.getElementById('cmd').classList.remove('open');
+    });
+  </script>
+<script src="shell.js"></script>
+</body>
+</html>

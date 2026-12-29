@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>团队与权限 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    .metric-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>团队与权限</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="team" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>团队与权限</h1>
+        <span class="crumb"><span>/</span>ACCESS</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="tools">
+          <span class="muted" style="font-size:12px">角色决定店铺授权与功能权限</span>
+          <span class="spacer"></span>
+          <button class="btn sm primary" type="button">邀请成员</button>
+        </div>
+        <div class="metric-strip" style="grid-template-columns:repeat(5,1fr)">
+          <div class="metric"><div class="lbl">所有者</div><div class="val" style="font-size:16px">全部权限</div></div>
+          <div class="metric"><div class="lbl">管理员</div><div class="val" style="font-size:16px">运营+设置</div></div>
+          <div class="metric"><div class="lbl">运营负责人</div><div class="val" style="font-size:16px">多店看板</div></div>
+          <div class="metric"><div class="lbl">客服</div><div class="val" style="font-size:16px">会话/售后</div></div>
+          <div class="metric"><div class="lbl">观察者</div><div class="val" style="font-size:16px">只读</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="g">
+            <thead><tr><th>成员</th><th>角色</th><th>授权店铺</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="strong">李运营</td><td>所有者</td><td>全部 4 店</td>
+                <td><span class="chip ok"><i class="d"></i>活跃</span></td>
+                <td class="muted">—</td>
+              </tr>
+              <tr>
+                <td class="strong">王客服</td><td>客服</td><td>鲜选、潮玩</td>
+                <td><span class="chip ok"><i class="d"></i>活跃</span></td>
+                <td><button class="btn sm" type="button">编辑</button></td>
+              </tr>
+              <tr>
+                <td class="strong">赵观察</td><td>观察者</td><td>全部</td>
+                <td><span class="chip"><i class="d"></i>只读</span></td>
+                <td><button class="btn sm" type="button">编辑</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

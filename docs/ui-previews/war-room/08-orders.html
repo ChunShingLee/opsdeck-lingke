@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>订单中心 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>订单中心</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="orders" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>订单中心</h1>
+        <span class="crumb"><span>/</span>COMMERCE</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="tools">
+          <select><option>全部店铺</option><option>鲜选水果铺</option><option>潮玩社官方</option></select>
+          <input placeholder="订单号 / 商品 / 买家">
+          <span class="spacer"></span>
+          <button class="btn sm" type="button">同步订单</button>
+          <button class="btn sm ghost" type="button" data-href="03-aftersales-kanban.html">售后工作台</button>
+        </div>
+        <div class="metric-strip">
+          <div class="metric"><div class="lbl">已同步</div><div class="val">1,086</div><div class="sub">近 7 天</div></div>
+          <div class="metric"><div class="lbl">待发货</div><div class="val">42</div><div class="sub">含催发货</div></div>
+          <div class="metric"><div class="lbl">运输中</div><div class="val">318</div><div class="sub"></div></div>
+          <div class="metric"><div class="lbl">关联售后</div><div class="val">5</div><div class="sub">开放事项</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="g">
+            <thead><tr><th>订单号</th><th>店铺</th><th>商品</th><th>买家</th><th>状态</th><th>金额</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="strong">240718-8821</td><td>鲜选水果铺</td>
+                <td class="wrap">麒麟西瓜 8斤装 ×1</td><td>王**小</td>
+                <td><span class="chip warn"><i class="d"></i>待发货</span></td>
+                <td>¥39.9</td>
+                <td><button class="btn sm ghost" type="button" data-href="02-chat-center.html">会话</button></td>
+              </tr>
+              <tr>
+                <td class="strong">240718-7710</td><td>潮玩社官方</td>
+                <td class="wrap">盲盒随机款 ×2</td><td>赵**强</td>
+                <td><span class="chip"><i class="d"></i>已发货</span></td>
+                <td>¥59.8</td>
+                <td><button class="btn sm ghost" type="button" data-href="03-aftersales-kanban.html">售后</button></td>
+              </tr>
+              <tr>
+                <td class="strong">240717-9902</td><td>家居优选馆</td>
+                <td class="wrap">收纳架 三层</td><td>刘**明</td>
+                <td><span class="chip ok"><i class="d"></i>已签收</span></td>
+                <td>¥89.0</td>
+                <td><button class="btn sm ghost" type="button">详情</button></td>
+              </tr>
+              <tr>
+                <td class="strong">240717-5501</td><td>鲜选水果铺</td>
+                <td class="wrap">阳光玫瑰 2斤</td><td>周**敏</td>
+                <td><span class="chip"><i class="d"></i>待支付</span></td>
+                <td>¥45.0</td>
+                <td><button class="btn sm ghost" type="button">详情</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

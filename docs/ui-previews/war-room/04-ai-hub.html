@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 中枢 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tab-panel { display: none; }
+    .tab-panel.on { display: block; }
+
+    .agent-line {
+      max-width: 640px; margin-bottom: 24px;
+    }
+    .agent-line h2 {
+      margin: 0 0 8px; font-size: 18px; font-weight: 600;
+      letter-spacing: -0.03em; line-height: 1.35;
+    }
+    .agent-line h2 em {
+      font-style: normal; color: var(--accent); font-weight: 600;
+    }
+    .agent-line p {
+      margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55;
+    }
+
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px; background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--r); overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .def-grid article {
+      background: var(--panel); padding: 14px 16px;
+    }
+    .def-grid span {
+      display: block; font-size: 11px; color: var(--faint);
+      margin-bottom: 6px; font-weight: 500;
+    }
+    .def-grid strong {
+      font-size: 13px; font-weight: 550; letter-spacing: -0.01em;
+    }
+
+    .lock-list {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+
+    .skill-table {
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .skill-table table {
+      width: 100%; border-collapse: collapse;
+    }
+    .skill-table th {
+      text-align: left; padding: 8px 14px;
+      font-size: 11px; font-weight: 500; color: var(--faint);
+      background: var(--panel); border-bottom: 1px solid var(--line);
+    }
+    .skill-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--line);
+      font-size: 13px; vertical-align: middle;
+    }
+    .skill-table tr:last-child td { border-bottom: 0; }
+    .skill-table tr:hover td { background: var(--hover); }
+    .skill-table .name { font-weight: 550; }
+    .skill-table .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .skill-table .num {
+      font-variant-numeric: tabular-nums; font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    /* Diff */
+    .prop {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      overflow: hidden;
+      min-height: 480px;
+    }
+    .prop-list {
+      border-right: 1px solid var(--line);
+      background: var(--bg);
+      overflow: auto;
+    }
+    .prop-item {
+      display: block; width: 100%; text-align: left;
+      padding: 12px 14px; border-bottom: 1px solid var(--line);
+      color: inherit;
+    }
+    .prop-item:hover { background: var(--hover); }
+    .prop-item.on { background: var(--active); }
+    .prop-item b { display: block; font-size: 12.5px; font-weight: 550; margin-bottom: 3px; }
+    .prop-item small { color: var(--faint); font-size: 11px; }
+
+    .diff { display: flex; flex-direction: column; min-width: 0; background: var(--panel); }
+    .diff-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .diff-head h2 { margin: 0; font-size: 14px; font-weight: 550; flex: 1; min-width: 160px; }
+    .diff-cols {
+      flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 320px;
+    }
+    .diff-col { display: flex; flex-direction: column; min-width: 0; }
+    .diff-col + .diff-col { border-left: 1px solid var(--line); }
+    .diff-lbl {
+      padding: 6px 12px; font-size: 11px; font-weight: 500;
+      color: var(--faint); background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .diff-lbl.new { color: var(--green); }
+    .diff-body {
+      flex: 1; overflow: auto;
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+    }
+    .dl {
+      display: grid; grid-template-columns: 32px 1fr;
+    }
+    .dl .ln {
+      text-align: right; padding: 0 8px; color: var(--faint);
+      user-select: none; border-right: 1px solid var(--line);
+    }
+    .dl .c { padding: 0 10px; white-space: pre-wrap; word-break: break-word; }
+    .dl.del { background: var(--red-bg); }
+    .dl.del .c { color: #f5a8ab; }
+    .dl.add { background: var(--green-bg); }
+    .dl.add .c { color: #7ddfad; }
+    html.light .dl.del .c { color: #b91c1c; }
+    html.light .dl.add .c { color: #15803d; }
+    .diff-foot {
+      padding: 12px 16px; border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: var(--bg);
+    }
+    .diff-foot p {
+      margin: 0; flex: 1; min-width: 180px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    @media (max-width: 1000px) {
+      .def-grid { grid-template-columns: 1fr 1fr; }
+      .prop { grid-template-columns: 1fr; }
+      .diff-cols { grid-template-columns: 1fr; }
+      .diff-col + .diff-col { border-left: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>04 · AI 中枢</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav>
+      <a href="index.html">画廊</a>
+      <a href="01-war-room.html">作战室</a>
+      <a href="02-chat-center.html">会话</a>
+      <a href="03-aftersales-kanban.html">售后</a>
+      <a class="on" href="04-ai-hub.html">AI 中枢</a>
+      <a href="05-knowledge.html">知识库</a>
+    </nav>
+  </div>
+
+  <div class="shell">
+    <aside class="side" data-nav-active="ai-hub" aria-label="主导航"><!-- filled by shell.js --></aside>
+
+    <div class="main">
+      <header class="top">
+        <h1>AI 中枢</h1>
+        <div class="top-right">
+          <span class="chip ai"><i class="d"></i>proposal-only</span>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="tabs" role="tablist">
+          <button type="button" class="on" data-tab="status">运行状态</button>
+          <button type="button" data-tab="skills">技能</button>
+          <button type="button" data-tab="proposals">学习提案</button>
+        </div>
+
+        <div class="tab-panel on" id="tab-status">
+          <div class="agent-line">
+            <h2>当前使用 <em>Hermes</em>，语气热情专业，退款由人工处理。</h2>
+            <p>同一人格服务自动回复、会话草稿、售后方案与学习沉淀。生产变更仅经提案审核发布。</p>
+          </div>
+          <div class="def-grid">
+            <article><span>引擎</span><strong>Hermes · OpenAI 兼容</strong></article>
+            <article><span>语气</span><strong>热情专业 · 口语化</strong></article>
+            <article><span>禁答</span><strong>退款 / 改价 → 人工</strong></article>
+            <article><span>记忆</span><strong>店铺口径 + 会话检索</strong></article>
+          </div>
+          <div class="section-label"><h3>运行时安全锁</h3></div>
+          <div class="lock-list">
+            <span class="chip ok"><i class="d"></i>禁止 auto_publish</span>
+            <span class="chip ok"><i class="d"></i>高风险转人工</span>
+            <span class="chip ok"><i class="d"></i>不自动提交平台售后</span>
+            <span class="chip ok"><i class="d"></i>知识以 Obsidian 为准</span>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-skills">
+          <div class="skill-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>技能</th>
+                  <th>状态</th>
+                  <th>近 7 日命中</th>
+                  <th>转化成功率</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="name">催付</div><div class="desc">未支付轻提醒，避免骚扰</div></td>
+                  <td><span class="chip ok"><i class="d"></i>开</span></td>
+                  <td class="num">186</td>
+                  <td class="num">23.4%</td>
+                </tr>
+                <tr>
+                  <td><div class="name">差评安抚</div><div class="desc">共情 + 可执行解决步骤</div></td>
+                  <td><span class="chip ok"><i class="d"></i>开</span></td>
+                  <td class="num">42</td>
+                  <td class="num">61.0%</td>
+                </tr>
+                <tr>
+                  <td><div class="name">催物流安抚</div><div class="desc">轨迹 + 时效，不编造单号</div></td>
+                  <td><span class="chip ok"><i class="d"></i>开</span></td>
+                  <td class="num">310</td>
+                  <td class="num">78.2%</td>
+                </tr>
+                <tr style="opacity:.55">
+                  <td><div class="name">价格议价</div><div class="desc">默认关闭，防越权改价</div></td>
+                  <td><span class="chip"><i class="d"></i>关</span></td>
+                  <td class="num">0</td>
+                  <td class="num">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-proposals">
+          <div class="prop">
+            <div class="prop-list">
+              <button class="prop-item on" type="button">
+                <b>差评安抚话术 v3</b>
+                <small>Prompt · pending</small>
+              </button>
+              <button class="prop-item" type="button">
+                <b>催付间隔 2h→4h</b>
+                <small>Skill · pending</small>
+              </button>
+              <button class="prop-item" type="button">
+                <b>西瓜季物流延迟记忆</b>
+                <small>Memory · pending</small>
+              </button>
+              <button class="prop-item" type="button" style="opacity:.5">
+                <b>官方 3 分钟口径</b>
+                <small>已发布</small>
+              </button>
+            </div>
+            <div class="diff">
+              <div class="diff-head">
+                <h2>差评安抚话术 v3</h2>
+                <span class="chip warn"><i class="d"></i>待审核</span>
+                <span class="chip"><i class="d"></i>12 条纠正</span>
+              </div>
+              <div class="diff-cols">
+                <div class="diff-col">
+                  <div class="diff-lbl">旧 Prompt</div>
+                  <div class="diff-body">
+                    <div class="dl"><span class="ln">1</span><span class="c">你是店铺客服，语气热情专业。</span></div>
+                    <div class="dl del"><span class="ln">2</span><span class="c">- 遇到差评先道歉并请求修改评价。</span></div>
+                    <div class="dl del"><span class="ln">3</span><span class="c">- 可主动提出小额优惠券安抚。</span></div>
+                    <div class="dl"><span class="ln">4</span><span class="c">退款必须转人工，禁止自行承诺。</span></div>
+                    <div class="dl"><span class="ln">5</span><span class="c">优先引用知识库，禁止编造物流。</span></div>
+                  </div>
+                </div>
+                <div class="diff-col">
+                  <div class="diff-lbl new">新 Prompt</div>
+                  <div class="diff-body">
+                    <div class="dl"><span class="ln">1</span><span class="c">你是店铺客服，语气热情专业。</span></div>
+                    <div class="dl add"><span class="ln">2</span><span class="c">+ 差评：先共情，再给可执行步骤。</span></div>
+                    <div class="dl add"><span class="ln">3</span><span class="c">+ 不主动索要改评；解决后再询问体验。</span></div>
+                    <div class="dl add"><span class="ln">4</span><span class="c">+ 优惠仅限人工授权清单，禁止自创。</span></div>
+                    <div class="dl"><span class="ln">5</span><span class="c">退款必须转人工，禁止自行承诺。</span></div>
+                    <div class="dl"><span class="ln">6</span><span class="c">优先引用知识库，禁止编造物流。</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="diff-foot">
+                <p>批准后写入运行时；忽略则保留旧版。永不静默发布。</p>
+                <button class="btn primary" type="button">批准并发布</button>
+                <button class="btn danger-ghost" type="button">打回</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('on'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+        btn.classList.add('on');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('on');
+      });
+    });
+    if (location.hash === '#proposals') document.querySelector('[data-tab="proposals"]').click();
+  </script>
+<script src="shell.js"></script>
+</body>
+</html>

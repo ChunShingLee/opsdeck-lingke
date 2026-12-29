@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>系统设置 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>系统设置</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="settings" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>系统设置</h1>
+        <span class="crumb"><span>/</span>SYSTEM</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="form-grid" style="max-width:720px">
+          <label class="full">Obsidian Vault 路径
+            <input value="~/Obsidian/PDD-Ops">
+          </label>
+          <label>LLM Base URL
+            <input value="https://api.openai.com/v1">
+          </label>
+          <label>默认模型
+            <input value="gpt-4o-mini">
+          </label>
+          <label>日报时间
+            <input value="09:00">
+          </label>
+          <label>诊断时间
+            <input value="08:30">
+          </label>
+          <label class="full">飞书 Webhook（可选）
+            <input placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/...">
+          </label>
+          <label class="full">多店策略说明
+            <textarea>启动全部、诊断与看板仅作用于当前角色授权店铺；学习为 proposal-only。</textarea>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px;max-width:720px">
+          <button class="btn primary" type="button">保存设置</button>
+          <button class="btn" type="button">测试飞书通知</button>
+          <button class="btn ghost" type="button" data-href="04-ai-hub.html">打开 AI 中枢</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

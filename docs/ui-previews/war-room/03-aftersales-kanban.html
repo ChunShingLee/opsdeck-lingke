@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>售后工作台 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 16px;
+    }
+    .tools select, .tools input {
+      height: 28px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: var(--r);
+      background: var(--panel); outline: none;
+    }
+    .tools input { min-width: 200px; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+      min-height: 520px;
+    }
+    .col-h {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 0 2px 10px;
+    }
+    .col-h h3 {
+      margin: 0; font-size: 12px; font-weight: 500; color: var(--muted);
+    }
+    .col-h .n {
+      font-size: 12px; color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .col-body {
+      display: grid; gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      overflow: hidden;
+      min-height: 120px;
+      box-shadow: none;
+    }
+    .card {
+      background: var(--panel);
+      padding: 13px 14px;
+      text-align: left; width: 100%; color: inherit;
+      transition: background .14s ease;
+    }
+    .card:hover { background: var(--hover); }
+    .card.urgent {
+      box-shadow: inset 2px 0 0 var(--red);
+      background: linear-gradient(90deg, var(--red-bg), var(--panel) 40%);
+    }
+    .card .who {
+      font-size: 13px; font-weight: 550; margin-bottom: 2px;
+    }
+    .card .goods {
+      font-size: 12px; color: var(--muted); margin-bottom: 8px;
+    }
+    .card .meta {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      font-size: 11px; color: var(--faint);
+    }
+    .card .cd {
+      font-variant-numeric: tabular-nums; font-weight: 550;
+      color: var(--muted);
+    }
+    .card.urgent .cd { color: var(--red); }
+
+    /* Drawer */
+    .scrim {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0,0,0,.4); display: none;
+    }
+    .scrim.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(400px, 100vw); z-index: 90;
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      box-shadow: -12px 0 40px rgba(0,0,0,.25);
+      transform: translateX(100%);
+      transition: transform .28s ease;
+      display: flex; flex-direction: column;
+    }
+    html.light .drawer { box-shadow: -12px 0 40px rgba(0,0,0,.08); }
+    .drawer.open { transform: none; }
+    .dr-head {
+      padding: 16px 18px; border-bottom: 1px solid var(--line);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .dr-head h2 {
+      margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em;
+    }
+    .dr-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .dr-body { flex: 1; overflow: auto; padding: 16px 18px; }
+    .dr-body h4 {
+      margin: 0 0 10px; font-size: 11px; font-weight: 500;
+      color: var(--faint); text-transform: uppercase; letter-spacing: .04em;
+    }
+    .sec { margin-bottom: 22px; }
+    .tl { display: grid; gap: 0; padding-left: 12px; border-left: 1px solid var(--line); }
+    .tl-i { padding: 0 0 14px 14px; position: relative; }
+    .tl-i::before {
+      content: ""; position: absolute; left: -15.5px; top: 5px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--faint); border: 2px solid var(--panel);
+    }
+    .tl-i.done::before { background: var(--green); }
+    .tl-i.on::before { background: var(--accent); }
+    .tl-i b { display: block; font-size: 12.5px; font-weight: 550; }
+    .tl-i p { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .plan {
+      padding: 12px; border-radius: var(--r);
+      background: var(--panel); border: 1px solid var(--line);
+      font-size: 12.5px; line-height: 1.55; color: var(--muted);
+    }
+    .plan ol { margin: 8px 0 0; padding-left: 18px; }
+    .plan b { color: var(--fg); font-weight: 550; }
+    .dr-foot {
+      padding: 12px 16px; border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .board { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>03 · 售后看板</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav>
+      <a href="index.html">画廊</a>
+      <a href="01-war-room.html">作战室</a>
+      <a href="02-chat-center.html">会话</a>
+      <a class="on" href="03-aftersales-kanban.html">售后</a>
+      <a href="04-ai-hub.html">AI 中枢</a>
+      <a href="05-knowledge.html">知识库</a>
+    </nav>
+  </div>
+
+  <div class="shell">
+    <aside class="side" data-nav-active="aftersales" aria-label="主导航"><!-- filled by shell.js --></aside>
+
+    <div class="main">
+      <header class="top">
+        <h1>售后工作台</h1>
+        <span class="crumb"><span>/</span>看板</span>
+        <div class="top-right">
+          <span class="chip bad"><i class="d"></i>3 即将超时</span>
+          <button class="search-trigger" type="button">跳转工单… <kbd>⌘K</kbd></button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="tools">
+          <select><option>全部店铺</option><option>鲜选水果铺</option></select>
+          <input placeholder="买家 / 订单 / 诉求">
+          <span class="spacer"></span>
+          <span class="muted" style="font-size:12px">不自动提交平台</span>
+          <button class="btn sm" type="button">同步官方状态</button>
+        </div>
+
+        <div class="board">
+          <section>
+            <div class="col-h"><h3>待处理</h3><span class="n">4</span></div>
+            <div class="col-body">
+              <button class="card urgent" type="button" onclick="openD()">
+                <div class="who">王**小</div>
+                <div class="goods">麒麟西瓜 · 仅退款</div>
+                <div class="meta">
+                  <span class="chip"><i class="d"></i>仅退款</span>
+                  <span class="cd">42m</span>
+                  <span>鲜选</span>
+                </div>
+              </button>
+              <button class="card urgent" type="button" onclick="openD()">
+                <div class="who">陈**丽</div>
+                <div class="goods">蓝牙耳机 · 退货退款</div>
+                <div class="meta">
+                  <span class="chip"><i class="d"></i>退货退款</span>
+                  <span class="cd">28m</span>
+                </div>
+              </button>
+              <button class="card" type="button" onclick="openD()">
+                <div class="who">刘**明</div>
+                <div class="goods">收纳架 · 催物流</div>
+                <div class="meta">
+                  <span class="chip ai"><i class="d"></i>可半自动</span>
+                  <span class="cd">5h</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <div class="col-h"><h3>半自动协同</h3><span class="n">2</span></div>
+            <div class="col-body">
+              <button class="card" type="button" onclick="openD()">
+                <div class="who">赵**强</div>
+                <div class="goods">盲盒 · 破损补发</div>
+                <div class="meta">
+                  <span class="chip ai"><i class="d"></i>草稿就绪</span>
+                  <span>待确认</span>
+                </div>
+              </button>
+              <button class="card" type="button" onclick="openD()">
+                <div class="who">周**敏</div>
+                <div class="goods">洗护套装 · 错发</div>
+                <div class="meta"><span>建议换货</span></div>
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <div class="col-h"><h3>待官方回填</h3><span class="n">3</span></div>
+            <div class="col-body">
+              <button class="card" type="button" onclick="openD()">
+                <div class="who">孙**杰</div>
+                <div class="goods">运动鞋 · 已同意仅退款</div>
+                <div class="meta"><span>去拼多多提交</span></div>
+              </button>
+              <button class="card" type="button" onclick="openD()">
+                <div class="who">钱**华</div>
+                <div class="goods">手机壳 · 待填运单</div>
+                <div class="meta"><span>回填单号</span></div>
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <div class="col-h"><h3>已完成</h3><span class="n">12</span></div>
+            <div class="col-body">
+              <button class="card" type="button" style="opacity:.65" onclick="openD()">
+                <div class="who">吴**芳</div>
+                <div class="goods">水杯 · 仅退款完成</div>
+                <div class="meta"><span>今日 11:20</span></div>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeD()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="dr-head">
+      <div style="flex:1">
+        <div class="muted" style="font-size:11px;margin-bottom:4px">AS-240718-09</div>
+        <h2>仅退款 · 麒麟西瓜</h2>
+        <p>王**小 · 鲜选水果铺 · 240718-8821</p>
+      </div>
+      <button class="icon-btn" type="button" onclick="closeD()">✕</button>
+    </div>
+    <div class="dr-body">
+      <div class="sec" style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="chip bad"><i class="d"></i>剩余 42 分钟</span>
+        <span class="chip"><i class="d"></i>人工 + AI</span>
+        <span class="chip"><i class="d"></i>买家申请中</span>
+      </div>
+
+      <div class="sec">
+        <h4>时间线</h4>
+        <div class="tl">
+          <div class="tl-i done">
+            <b>买家发起仅退款</b>
+            <p>未按时发货 · 14:05</p>
+          </div>
+          <div class="tl-i done">
+            <b>AI 分类与风险判断</b>
+            <p>低纠纷 · 建议协商保留 / 同意退款</p>
+          </div>
+          <div class="tl-i on">
+            <b>等待人工确认</b>
+            <p>草稿已生成，未操作官方后台</p>
+          </div>
+          <div class="tl-i">
+            <b>官方回填</b>
+            <p>确认后在拼多多提交结果</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h4>关联会话</h4>
+        <div class="surface" style="padding:10px 12px;font-size:12px;line-height:1.5;color:var(--muted)">
+          「这个什么时候发货啊？已经三天了，再不发我要退了」
+          <div style="margin-top:8px"><button class="btn sm" type="button">打开会话</button></div>
+        </div>
+      </div>
+
+      <div class="sec" style="margin:0">
+        <h4>AI 方案</h4>
+        <div class="plan">
+          <b>推荐：安抚 + 今日必发</b>
+          <ol>
+            <li>承诺今日 18:00 前揽收</li>
+            <li>仓库无法发出 → 同意仅退款</li>
+            <li>平台提交后回填本工单</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="dr-foot">
+      <button class="btn primary" type="button">采纳并回复</button>
+      <button class="btn" type="button">标记待回填</button>
+      <button class="btn ghost" type="button">忽略</button>
+    </div>
+  </aside>
+
+  <script>
+    function openD() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('scrim').classList.add('open');
+    }
+    function closeD() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('scrim').classList.remove('open');
+    }
+    setTimeout(openD, 350);
+  </script>
+<script src="shell.js"></script>
+</body>
+</html>

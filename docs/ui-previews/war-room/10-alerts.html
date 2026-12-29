@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>告警中心 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>告警中心</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="alerts" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>告警中心</h1>
+        <span class="crumb"><span>/</span>RISKS</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="tools">
+          <span class="muted" style="font-size:12px">连接、Cookie、LLM、回复与转人工异常</span>
+          <span class="spacer"></span>
+          <span class="chip bad"><i class="d"></i>2 未解决</span>
+        </div>
+        <div class="surface">
+          <div class="row-list">
+            <div class="action-row">
+              <span class="dot p0"></span>
+              <div>
+                <div class="title">KeyChain 凭证校验失败</div>
+                <div class="desc">优品家居旗舰 · 无法拉取模型 · 自动回复已暂停</div>
+              </div>
+              <div class="trail">
+                <span>P0 · 14:05</span>
+                <button class="btn sm" type="button" data-href="09-accounts.html">去处理</button>
+                <button class="btn sm ghost" type="button">标记已解决</button>
+              </div>
+            </div>
+            <div class="action-row">
+              <span class="dot p1"></span>
+              <div>
+                <div class="title">售后即将超时 ×3</div>
+                <div class="desc">鲜选水果铺 · 仅退款剩余不足 45 分钟</div>
+              </div>
+              <div class="trail">
+                <span>P1 · 14:20</span>
+                <button class="btn sm" type="button" data-href="03-aftersales-kanban.html">售后看板</button>
+                <button class="btn sm ghost" type="button">标记已解决</button>
+              </div>
+            </div>
+            <div class="action-row" style="opacity:.55">
+              <span class="dot"></span>
+              <div>
+                <div class="title">飞书通知通道抖动</div>
+                <div class="desc">已自动恢复 · 07-17 22:10</div>
+              </div>
+              <div class="trail">
+                <span>已解决</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

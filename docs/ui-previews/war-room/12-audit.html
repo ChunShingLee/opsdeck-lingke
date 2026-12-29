@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>操作审计 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>操作审计</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="audit" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>操作审计</h1>
+        <span class="crumb"><span>/</span>SECURITY</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="tools">
+          <input placeholder="搜索操作 / 操作人 / 资源">
+          <select><option>全部类型</option><option>登录</option><option>设置</option><option>知识</option><option>Runtime</option></select>
+          <span class="spacer"></span>
+          <span class="meta muted" style="font-size:12px">最近 50 条</span>
+        </div>
+        <div class="table-wrap">
+          <table class="g">
+            <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>资源</th><th>店铺</th><th>详情</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="time">07-18 14:32</td><td>李运营</td><td>proposal.approve</td>
+                <td>学习提案 #128</td><td>—</td><td class="wrap">差评安抚话术 v3</td>
+              </tr>
+              <tr>
+                <td class="time">07-18 14:10</td><td>王客服</td><td>conversation.reply</td>
+                <td>消息 #9021</td><td>鲜选水果铺</td><td class="wrap">人工回复发送</td>
+              </tr>
+              <tr>
+                <td class="time">07-18 11:06</td><td>李运营</td><td>knowledge.update</td>
+                <td>麒麟西瓜</td><td>鲜选水果铺</td><td class="wrap">编辑产品知识</td>
+              </tr>
+              <tr>
+                <td class="time">07-18 09:00</td><td>system</td><td>report.generate</td>
+                <td>日报</td><td>all</td><td class="wrap">定时生成完成</td>
+              </tr>
+              <tr>
+                <td class="time">07-18 08:12</td><td>李运营</td><td>auth.login</td>
+                <td>web</td><td>—</td><td class="wrap">客户端 web</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

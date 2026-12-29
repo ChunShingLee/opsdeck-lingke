@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知识库 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .kb {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+    .kb-nav {
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column;
+      background: var(--bg); min-height: 0;
+    }
+    .kb-tools {
+      padding: 10px; border-bottom: 1px solid var(--line);
+      display: grid; gap: 6px;
+    }
+    .kb-tools input, .kb-tools select {
+      width: 100%; height: 30px; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: var(--r);
+      background: var(--panel); outline: none;
+    }
+    .tree { flex: 1; overflow: auto; padding: 6px 8px 16px; }
+    .tg {
+      margin: 12px 8px 4px; font-size: 11px; font-weight: 500;
+      color: var(--faint);
+    }
+    .tg:first-child { margin-top: 4px; }
+    .ti {
+      display: flex; align-items: center; gap: 6px;
+      width: 100%; text-align: left;
+      height: 30px; padding: 0 8px; border-radius: var(--r);
+      font-size: 12.5px; color: var(--muted); font-weight: 500;
+    }
+    .ti:hover { background: var(--hover); color: var(--fg); }
+    .ti.on { background: var(--active); color: var(--fg); }
+    .ti .h {
+      margin-left: auto; font-size: 11px; color: var(--faint);
+      font-variant-numeric: tabular-nums; font-weight: 400;
+    }
+    .ti.nest { padding-left: 20px; font-weight: 400; color: var(--muted); }
+
+    .kb-ed {
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      background: var(--bg);
+    }
+    .doc-bar {
+      padding: 18px 36px 0;
+      border-bottom: 0.5px solid var(--line);
+      background: var(--panel);
+      -webkit-
+    }
+    .kb-nav {
+      background: var(--side) !important;
+      -webkit-
+    }
+    .kb-ed { background: transparent !important; }
+    .doc {
+      background: transparent;
+    }
+    .ed-tools {
+      background: var(--hover) !important;
+      border-bottom: 0.5px solid var(--line) !important;
+    }
+    .doc-bar h2 {
+      margin: 0; font-size: 24px; font-weight: 600;
+      letter-spacing: -0.04em; line-height: 1.2;
+    }
+    .doc-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 10px 0 12px; font-size: 12px; color: var(--muted);
+    }
+    .hit {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent); font-weight: 550;
+    }
+    .sync {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 8px 0 12px; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--line);
+    }
+    .sync .ok { color: var(--green); font-weight: 500; }
+    .sync code {
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+    }
+
+    .ed-tools {
+      display: flex; gap: 2px; padding: 6px 32px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .ed-tools button {
+      height: 26px; min-width: 26px; padding: 0 7px;
+      border-radius: 4px; font-size: 12px; font-weight: 600;
+      color: var(--muted);
+    }
+    .ed-tools button:hover { background: var(--hover); color: var(--fg); }
+    .ed-tools .sep {
+      width: 1px; background: var(--line); margin: 5px 6px;
+    }
+
+    .doc {
+      flex: 1; overflow: auto;
+      padding: 28px 32px 64px;
+      max-width: 720px;
+    }
+    .doc h3 {
+      margin: 28px 0 10px; font-size: 14px; font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .doc h3:first-child { margin-top: 0; }
+    .doc p {
+      margin: 0 0 14px; font-size: 14.5px; line-height: 1.75;
+      color: var(--muted);
+      letter-spacing: -0.011em;
+    }
+    .doc ul {
+      margin: 0 0 14px; padding-left: 18px;
+      color: var(--muted); line-height: 1.7; font-size: 14px;
+    }
+    .doc li { margin-bottom: 4px; }
+    .doc code {
+      font-family: var(--mono); font-size: 12px;
+      padding: 1px 5px; border-radius: 3px;
+      background: var(--active); color: var(--fg);
+    }
+    .doc blockquote {
+      margin: 14px 0; padding: 0 0 0 12px;
+      border-left: 2px solid var(--line-2);
+      color: var(--muted); font-size: 13px; line-height: 1.55;
+    }
+    .doc .warn {
+      margin: 16px 0; padding: 10px 12px;
+      border-radius: var(--r);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 13px; line-height: 1.5; color: var(--muted);
+    }
+    .doc .warn b { color: var(--amber); font-weight: 550; }
+
+    /* Type tabs + product actions (parity with production knowledge toolbar) */
+    .kb-type-tabs {
+      display: flex; gap: 2px; padding: 8px 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .kb-type-tabs button {
+      height: 30px; padding: 0 10px; border-radius: 4px 4px 0 0;
+      font-size: 12px; font-weight: 500; color: var(--muted);
+      border-bottom: 1px solid transparent; margin-bottom: -1px;
+    }
+    .kb-type-tabs button:hover { color: var(--fg); }
+    .kb-type-tabs button.on {
+      color: var(--fg); border-bottom-color: var(--fg);
+    }
+    .product-actions {
+      display: none; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 8px 10px; border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .product-actions.show { display: flex; }
+    .product-actions .hint {
+      font-size: 11px; color: var(--faint); flex: 1; min-width: 120px;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* Import corpus modal */
+    .modal-scrim {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,.45); display: none; place-items: center;
+      padding: 24px;
+    }
+    .modal-scrim.open { display: grid; }
+    .modal {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line-2);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0,0,0,.4);
+    }
+    .modal-h {
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .modal-h h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .modal-h p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .modal-b { padding: 14px 16px; display: grid; gap: 12px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 500;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .field select, .field input, .field textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: var(--r);
+      background: var(--bg); padding: 8px 10px; outline: none; font-size: 12.5px;
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field .help { margin-top: 5px; font-size: 11px; color: var(--faint); line-height: 1.4; }
+    .drop {
+      border: 1px dashed var(--line-2); border-radius: var(--r);
+      padding: 18px 12px; text-align: center;
+      font-size: 12px; color: var(--muted); line-height: 1.5;
+      background: var(--bg);
+    }
+    .drop strong { color: var(--muted); font-weight: 550; }
+    .formats {
+      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 8px;
+    }
+    .modal-f {
+      padding: 12px 16px; border-top: 1px solid var(--line);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    @media (max-width: 800px) {
+      .kb { grid-template-columns: 1fr; }
+      .kb-nav { display: none; }
+      .doc-bar, .ed-tools, .doc { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>05 · 知识库</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav>
+      <a href="index.html">画廊</a>
+      <a href="01-war-room.html">作战室</a>
+      <a href="02-chat-center.html">会话</a>
+      <a href="03-aftersales-kanban.html">售后</a>
+      <a href="04-ai-hub.html">AI 中枢</a>
+      <a class="on" href="05-knowledge.html">知识库</a>
+    </nav>
+  </div>
+
+  <div class="shell">
+    <aside class="side" data-nav-active="knowledge" aria-label="主导航"><!-- filled by shell.js --></aside>
+
+    <div class="main">
+      <header class="top">
+        <h1>知识库</h1>
+        <div class="top-right top-actions">
+          <!-- 与现网 knowledgeToolbar 对齐 -->
+          <button class="btn sm ghost" type="button" title="重新扫描 Obsidian Vault">扫描 Vault</button>
+          <button class="btn sm" type="button" id="btn-import" onclick="openImport()">导入语料</button>
+          <button class="btn sm primary" type="button">添加知识</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+
+      <div class="content flush">
+        <div class="kb">
+          <nav class="kb-nav">
+            <div class="kb-tools">
+              <select aria-label="店铺">
+                <option>鲜选水果铺</option>
+                <option>潮玩社官方</option>
+                <option>家居优选馆</option>
+              </select>
+              <input placeholder="商品名 / goods_id / 规格…">
+            </div>
+
+            <!-- 三类知识 Tab：与现网 platform / product / cs 一致 -->
+            <div class="kb-type-tabs" role="tablist">
+              <button type="button" data-type="platform">平台规则</button>
+              <button type="button" class="on" data-type="product">产品知识</button>
+              <button type="button" data-type="cs">客服知识</button>
+            </div>
+
+            <!-- 产品知识时显示：拼多多同步（现网 #sync-products / #sync-products-full） -->
+            <div class="product-actions show" id="product-actions">
+              <button class="btn sm primary" type="button" title="增量：仅处理新增/变更商品">从拼多多同步产品</button>
+              <button class="btn sm" type="button" title="全量重跑，可能触发限流">全量同步</button>
+              <span class="hint">写入 Obsidian · 不造假商品</span>
+            </div>
+
+            <div class="tree" id="tree-product">
+              <div class="tg">来自拼多多同步</div>
+              <button class="ti on" type="button">麒麟西瓜 8斤装<span class="h">142</span></button>
+              <button class="ti nest" type="button">规格与斤两</button>
+              <button class="ti nest" type="button">储存与食用</button>
+              <button class="ti" type="button">红心火龙果 5斤<span class="h">56</span></button>
+              <button class="ti" type="button">阳光玫瑰 2斤<span class="h">89</span></button>
+              <div class="tg">手动补充</div>
+              <button class="ti" type="button">时令 FAQ<span class="h">67</span></button>
+              <button class="ti" type="button">SKU 对照表<span class="h">9</span></button>
+            </div>
+            <div class="tree" id="tree-platform" hidden>
+              <div class="tg">平台规则</div>
+              <button class="ti" type="button">发货时效<span class="h">38</span></button>
+              <button class="ti" type="button">售后官方流程<span class="h">21</span></button>
+              <button class="ti" type="button">禁发品说明<span class="h">4</span></button>
+            </div>
+            <div class="tree" id="tree-cs" hidden>
+              <div class="tg">客服话术</div>
+              <button class="ti" type="button">催发货安抚<span class="h">310</span></button>
+              <button class="ti" type="button">差评共情<span class="h">42</span></button>
+              <button class="ti" type="button">催付轻提醒<span class="h">186</span></button>
+            </div>
+          </nav>
+
+          <section class="kb-ed">
+            <div class="doc-bar">
+              <h2>麒麟西瓜 8斤装</h2>
+              <div class="doc-meta">
+                <span class="chip"><i class="d"></i>产品知识</span>
+                <span class="chip ok"><i class="d"></i>已发布</span>
+                <span class="chip"><i class="d"></i>goods_id 39281…</span>
+                <span>近 7 日命中 <span class="hit">142</span> 次</span>
+                <span>·</span>
+                <span>拼多多同步 今天 09:12</span>
+              </div>
+              <div class="sync">
+                <span class="ok">已双向同步</span>
+                <span>·</span>
+                <code>~/Obsidian/PDD-Ops/鲜选水果铺/products/…</code>
+                <span>·</span>
+                <span>离线待同步 0</span>
+                <span class="spacer"></span>
+                <button class="btn sm ghost" type="button">在 Obsidian 打开</button>
+              </div>
+            </div>
+
+            <div class="ed-tools">
+              <button type="button"><b>B</b></button>
+              <button type="button"><i>I</i></button>
+              <button type="button">H</button>
+              <button type="button">•</button>
+              <span class="sep"></span>
+              <button type="button">❝</button>
+              <button type="button">&lt;/&gt;</button>
+              <span class="sep"></span>
+              <button type="button" style="margin-left:auto;font-weight:500">Markdown</button>
+            </div>
+
+            <article class="doc">
+              <h3>卖点</h3>
+              <p>广西产地直发麒麟西瓜，糖度约 12–14°，脆甜多汁；单果约 8 斤装，适合家庭 2–4 人。</p>
+
+              <h3>发货与物流</h3>
+              <ul>
+                <li>默认下单后 <code>24–48 小时</code> 内发货（旺季以页面提示为准）。</li>
+                <li>生鲜件签收请当面验收。</li>
+                <li>禁止编造物流公司或虚假单号；以订单真实轨迹为准。</li>
+              </ul>
+
+              <blockquote>
+                Agent：催发货时先查订单状态 → 引用本节时效 → 命中「催物流安抚」，不承诺无法保证的到达日。
+              </blockquote>
+
+              <h3>禁答边界</h3>
+              <div class="warn">
+                <b>退款 / 仅退款 / 赔偿金额</b> 一律转人工。AI 可共情与收集问题，不得自行同意退款或改价。
+              </div>
+              <p>腐烂、空心等质量问题：引导拍照，进入售后半自动流程；官方提交仍在拼多多后台完成。</p>
+
+              <h3>推荐片段</h3>
+              <p>「亲，这是广西直发的麒麟瓜～正常 1–2 天发出，发出后第一时间同步单号。收货时建议当面验收哦。」</p>
+            </article>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入语料：对齐现网 importKnowledgeCorpus（文件 / 链接，多格式） -->
+  <div class="modal-scrim" id="import-modal" onclick="if(event.target===this)closeImport()">
+    <div class="modal" role="dialog" aria-labelledby="import-title">
+      <div class="modal-h">
+        <div style="flex:1">
+          <h3 id="import-title">导入语料整理话术</h3>
+          <p>支持图片/截图、txt/md、PDF，或公开网页链接。只生成待审核学习提案，不自动写入生产知识。</p>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeImport()">✕</button>
+      </div>
+      <div class="modal-b">
+        <div class="field">
+          <label>导入方式</label>
+          <select id="import-mode">
+            <option value="files">上传文件</option>
+            <option value="url">公开链接</option>
+          </select>
+        </div>
+        <div class="field" id="import-files-field">
+          <label>语料文件（可多选）</label>
+          <div class="drop">
+            拖拽或选择文件<br>
+            <strong>txt · md · markdown · pdf · png · jpg · webp · gif</strong>
+            <div class="formats">
+              <span class="chip">.txt</span>
+              <span class="chip">.md</span>
+              <span class="chip">.pdf</span>
+              <span class="chip">图片</span>
+            </div>
+            <div class="help" style="margin-top:8px">单文件 ≤10MB，最多 5 个；图片走视觉模型识别</div>
+          </div>
+        </div>
+        <div class="field" id="import-url-field" hidden>
+          <label>公开链接</label>
+          <input placeholder="https://…" maxlength="2000">
+          <div class="help">仅抓取无需登录的公开页，不支持拼多多后台</div>
+        </div>
+        <div class="field">
+          <label>整理说明（可选）</label>
+          <textarea placeholder="例如：整理成售后退款场景标准话术，不要承诺时效。" maxlength="5000"></textarea>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button class="btn ghost" type="button" onclick="closeImport()">取消</button>
+        <button class="btn primary" type="button" onclick="closeImport()">生成待审提案</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shell.js"></script>
+  <script>
+    // Type tabs: show product sync only on 产品知识 (production parity)
+    document.querySelectorAll('.kb-type-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.kb-type-tabs button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const t = btn.dataset.type;
+        document.getElementById('product-actions').classList.toggle('show', t === 'product');
+        ['platform', 'product', 'cs'].forEach(k => {
+          const el = document.getElementById('tree-' + k);
+          if (el) el.hidden = k !== t;
+        });
+      });
+    });
+    document.getElementById('import-mode')?.addEventListener('change', e => {
+      const files = e.target.value === 'files';
+      document.getElementById('import-files-field').hidden = !files;
+      document.getElementById('import-url-field').hidden = files;
+    });
+    function openImport() { document.getElementById('import-modal').classList.add('open'); }
+    function closeImport() { document.getElementById('import-modal').classList.remove('open'); }
+  </script>
+</body>
+</html>

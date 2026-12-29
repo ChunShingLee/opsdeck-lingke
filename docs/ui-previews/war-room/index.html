@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quiet Minimal · 全量预览画廊</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .g { max-width: 920px; margin: 0 auto; padding: 40px 24px 80px; }
+    .g-hero { margin-bottom: 28px; }
+    .g-hero .k {
+      font-size: 11px; font-weight: 500; color: var(--faint);
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .g-hero h1 {
+      margin: 0 0 10px; font-size: clamp(26px, 4vw, 34px);
+      font-weight: 600; letter-spacing: -0.04em; line-height: 1.15;
+    }
+    .g-hero p {
+      margin: 0; max-width: 540px; color: var(--muted);
+      font-size: 14px; line-height: 1.6;
+    }
+    .group-title {
+      margin: 28px 0 10px; font-size: 12px; font-weight: 500;
+      color: var(--faint);
+    }
+    .list {
+      display: grid; gap: 0;
+      border: 1px solid var(--line); border-radius: var(--r); overflow: hidden;
+    }
+    .list a {
+      display: grid; grid-template-columns: 40px 1fr auto; gap: 12px;
+      align-items: center; padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      transition: background .1s var(--ease);
+    }
+    .list a:last-child { border-bottom: 0; }
+    .list a:hover { background: var(--hover); }
+    .list .num {
+      font-size: 12px; font-weight: 500; color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .list b { display: block; font-size: 13.5px; font-weight: 550; margin-bottom: 2px; }
+    .list span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .list .go { color: var(--faint); }
+    .note {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line);
+      font-size: 12px; color: var(--muted); line-height: 1.6;
+    }
+    .note code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body data-nav-active="gallery">
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>全量页面 · 侧栏均可点击</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+
+  <div class="g">
+    <header class="g-hero">
+      <div class="k">Full preview map</div>
+      <h1>14 个页面全部可点</h1>
+      <p>侧栏与顶栏预览导航已打通。核心五页为高保真；其余页为 Quiet Minimal 结构稿，字段对齐现网。</p>
+    </header>
+
+    <div class="group-title">工作台</div>
+    <div class="list">
+      <a href="01-war-room.html"><span class="num">01</span><div><b>作战室</b><span>态势 · KPI · 待办 · 店铺矩阵</span></div><span class="go">→</span></a>
+      <a href="06-reports.html"><span class="num">06</span><div><b>运营报告</b><span>列表 + 报告预览 · 定时策略</span></div><span class="go">→</span></a>
+    </div>
+
+    <div class="group-title">客服与自动化</div>
+    <div class="list">
+      <a href="02-chat-center.html"><span class="num">02</span><div><b>会话中心</b><span>工作台 IM + 记录列表双模式</span></div><span class="go">→</span></a>
+      <a href="07-automation.html"><span class="num">07</span><div><b>自动化</b><span>Runtime 启停 · 就绪状态</span></div><span class="go">→</span></a>
+    </div>
+
+    <div class="group-title">交易与售后</div>
+    <div class="list">
+      <a href="08-orders.html"><span class="num">08</span><div><b>订单中心</b><span>同步订单 · 关联会话/售后</span></div><span class="go">→</span></a>
+      <a href="03-aftersales-kanban.html"><span class="num">03</span><div><b>售后工作台</b><span>四栏看板 + 抽屉</span></div><span class="go">→</span></a>
+    </div>
+
+    <div class="group-title">知识与 Agent</div>
+    <div class="list">
+      <a href="05-knowledge.html"><span class="num">05</span><div><b>知识库</b><span>文档式 · 拼多多同步 · 导入语料</span></div><span class="go">→</span></a>
+      <a href="04-ai-hub.html"><span class="num">04</span><div><b>AI 中枢</b><span>状态 / 技能 / 学习提案 Diff</span></div><span class="go">→</span></a>
+    </div>
+
+    <div class="group-title">管理</div>
+    <div class="list">
+      <a href="09-accounts.html"><span class="num">09</span><div><b>店铺与账号</b><span>验证 · Keychain · 启停条件</span></div><span class="go">→</span></a>
+      <a href="10-alerts.html"><span class="num">10</span><div><b>告警中心</b><span>P0/P1 · 跳转处理</span></div><span class="go">→</span></a>
+      <a href="11-team.html"><span class="num">11</span><div><b>团队与权限</b><span>角色 · 店铺授权</span></div><span class="go">→</span></a>
+      <a href="12-audit.html"><span class="num">12</span><div><b>操作审计</b><span>操作日志表</span></div><span class="go">→</span></a>
+      <a href="13-settings.html"><span class="num">13</span><div><b>系统设置</b><span>Obsidian · LLM · 飞书 · 日程</span></div><span class="go">→</span></a>
+    </div>
+
+    <p class="note">
+      目录 <code>docs/ui-previews/war-room/</code> · 静态预览，不接 API。<br>
+      入口 <code>index.html</code> 或任意页侧栏跳转。建议用本地服务打开以免缓存：
+      <code>python3 -m http.server 8765</code>
+    </p>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>店铺与账号 · Quiet Minimal</title>
+
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .tools input, .tools select {
+      height:30px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); outline:none; font-size:12.5px;
+    }
+    .tools input { min-width:200px; }
+    .table-wrap {
+      border:1px solid var(--line); border-radius:var(--r);
+      overflow:auto; background:var(--panel);
+    }
+    table.g { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.g th {
+      text-align:left; padding:9px 12px; font-size:11px; font-weight:500;
+      color:var(--faint); background:var(--panel);
+      border-bottom:1px solid var(--line); white-space:nowrap;
+    }
+    table.g td {
+      padding:11px 12px; border-bottom:1px solid var(--line);
+      vertical-align:middle; color:var(--muted);
+    }
+    table.g tr:last-child td { border-bottom:0; }
+    table.g tbody tr:hover td { background:var(--hover); }
+    table.g .wrap { max-width:240px; white-space:normal; line-height:1.45; color:var(--fg); }
+    table.g .strong { font-weight:550; color:var(--fg); }
+    .split { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:12px; min-height:420px; }
+    .list-pane { border:1px solid var(--line); border-radius:var(--r); background:var(--panel); overflow:auto; }
+    .list-item {
+      display:block; width:100%; text-align:left; padding:12px 14px;
+      border-bottom:1px solid var(--line); color:inherit;
+    }
+    .list-item:hover { background:var(--hover); }
+    .list-item.on { background:var(--active); }
+    .list-item b { display:block; font-size:12.5px; font-weight:550; margin-bottom:3px; }
+    .list-item small { color:var(--muted); font-size:11px; }
+    .preview-pane {
+      border:1px solid var(--line); border-radius:var(--r);
+      background:var(--panel); padding:16px; overflow:auto;
+    }
+    .preview-pane h2 { margin:0 0 6px; font-size:15px; font-weight:600; }
+    .preview-pane pre {
+      margin:12px 0 0; white-space:pre-wrap; font-family:var(--font);
+      font-size:13px; line-height:1.65; color:var(--muted);
+    }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-grid label { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--muted); }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      height:34px; padding:0 10px; border:1px solid var(--line); border-radius:var(--r);
+      background:var(--bg); color:var(--fg); outline:none;
+    }
+    .form-grid textarea { height:88px; padding:8px 10px; resize:vertical; }
+    .form-grid .full { grid-column:1/-1; }
+    .metric-strip { margin-bottom:14px; }
+    
+    @media(max-width:900px) {
+      .split { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>Preview</strong>
+    <span>店铺与账号</span>
+    <button class="tgl theme-toggle" type="button" aria-pressed="false">日间</button>
+    <nav><!-- filled by shell.js --></nav>
+  </div>
+  <div class="shell">
+    <aside class="side" data-nav-active="accounts" aria-label="主导航"></aside>
+    <div class="main">
+      <header class="top">
+        <h1>店铺与账号</h1>
+        <span class="crumb"><span>/</span>ACCOUNTS</span>
+        <div class="top-right">
+          <button class="search-trigger" type="button">搜索… <kbd>⌘K</kbd></button>
+          <button class="icon-btn" type="button">↻</button>
+          <span class="avatar">李</span>
+        </div>
+      </header>
+      <div class="content">
+
+        <div class="tools">
+          <span class="muted" style="font-size:12px">密码与 Cookie 不返回 Web；凭据存 macOS Keychain</span>
+          <span class="spacer"></span>
+          <button class="btn sm" type="button" data-href="07-automation.html">打开自动化</button>
+          <button class="btn sm primary" type="button">添加拼多多账号</button>
+        </div>
+        <div class="table-wrap">
+          <table class="g">
+            <thead><tr><th>店铺</th><th>账号</th><th>验证</th><th>凭据</th><th>启动条件</th><th>运行</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="strong">优品家居旗舰</div><small class="muted">shop_1001</small></td>
+                <td>pdd_***193</td>
+                <td><span class="chip ok"><i class="d"></i>已验证</span></td>
+                <td><span class="chip bad"><i class="d"></i>不可用</span></td>
+                <td><span class="chip bad"><i class="d"></i>未就绪</span></td>
+                <td>stopped</td>
+                <td><button class="btn sm" type="button">验证</button> <button class="btn sm danger-ghost" type="button">删除</button></td>
+              </tr>
+              <tr>
+                <td><div class="strong">鲜选水果铺</div><small class="muted">shop_1002</small></td>
+                <td>pdd_***882</td>
+                <td><span class="chip ok"><i class="d"></i>已验证</span></td>
+                <td><span class="chip ok"><i class="d"></i>Keychain</span></td>
+                <td><span class="chip ok"><i class="d"></i>已就绪</span></td>
+                <td>running</td>
+                <td><button class="btn sm" type="button">验证</button> <button class="btn sm danger-ghost" type="button">删除</button></td>
+              </tr>
+              <tr>
+                <td><div class="strong">潮玩社官方</div><small class="muted">shop_1003</small></td>
+                <td>pdd_***441</td>
+                <td><span class="chip ok"><i class="d"></i>已验证</span></td>
+                <td><span class="chip ok"><i class="d"></i>Keychain</span></td>
+                <td><span class="chip ok"><i class="d"></i>已就绪</span></td>
+                <td>running</td>
+                <td><button class="btn sm" type="button">验证</button> <button class="btn sm danger-ghost" type="button">删除</button></td>
+              </tr>
+              <tr>
+                <td><div class="strong">家居优选馆</div><small class="muted">shop_1004</small></td>
+                <td>pdd_***017</td>
+                <td><span class="chip ok"><i class="d"></i>已验证</span></td>
+                <td><span class="chip ok"><i class="d"></i>Keychain</span></td>
+                <td><span class="chip ok"><i class="d"></i>已就绪</span></td>
+                <td>running</td>
+                <td><button class="btn sm" type="button">验证</button> <button class="btn sm danger-ghost" type="button">删除</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="shell.js"></script>
+</body>
+</html>

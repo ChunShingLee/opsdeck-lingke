@@ -1,0 +1,77 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.pywz
+*.exe
+*.app
+*.spec
+!scripts/*.spec
+browser_data/*
+*.log
+examples/
+logs/
+dist
+build
+.venv
+user_data/
+*.db
+*.db
+config.json
+temp/
+.claude/
+
+# Backup directories
+backup/
+*.backup
+.bak/
+
+# Serena project files
+.serena/
+
+# Temporary and cache files
+temp/
+tmp/
+*.tmp
+*.temp
+test/
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+.DS_Store
+.spec-workflow/
+chroma_db/
+CLAUDE.md
+# CI/CD (not published to this mirror)
+.github/
+
+# Swift Package Manager build output
+native/**/.build/
+.swiftpm/
+
+# 本地浏览器与工具缓存（Playwright 下载的 Chromium 等，数百 MB）
+.browsers/
+.playwright-cli/
+.pytest_cache/
+
+# 验收截图与运行产物（非源码）
+output/
+dist-native/
+
+# Agent 本地经验草稿
+.learnings/

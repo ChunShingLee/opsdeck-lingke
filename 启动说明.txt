@@ -1,0 +1,16 @@
+拼多多 AI 客服 · Mac 启动方式
+============================
+
+1) 推荐：双击应用程序
+   ~/Applications/拼多多AI客服.app
+   （已注册到启动台/访达「应用程序」用户目录）
+
+2) 项目内副本：
+   /Users/lee/Projects/pdd-mac-customer-agent/拼多多AI客服.app
+
+3) 终端：
+   cd /Users/lee/Projects/pdd-mac-customer-agent
+   ./start_gui.sh
+
+日志：
+   temp/logs/launcher.log
